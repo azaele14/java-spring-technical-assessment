@@ -49,18 +49,18 @@ git clone <repository-url>
 cd java-spring-technical-assessment
 
 # 2. Start PostgreSQL with Docker
+cp .env.example .env   # then change the values
 docker-compose up -d
 
 # 3. Build and run the application
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 The application will start at http://localhost:8080
 
 Database Connection:
 
 Host: localhost:5432
 Database: pruebatecnica
-User: app_user
-Password: B4nregio2803$
+User and password: see "Credentials" below
 Flyway migrations will run automatically on startup.
 
 🔌 API Endpoints
@@ -81,7 +81,7 @@ Login to get a token:
 
 curl -X POST http://localhost:8080/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username": "admin", "password": "password123"}'
+  -d '{"username": "admin", "password": "admin123"}'
 Use the token in subsequent requests:
 
 curl -H "Authorization: Bearer <your-token>" \
@@ -117,16 +117,36 @@ Key settings in application.properties:
 
 # Database
 spring.datasource.url=jdbc:postgresql://localhost:5432/pruebatecnica
-spring.datasource.username=app_user
-spring.datasource.password=B4nregio2803$
+spring.datasource.username={cipher}...
+spring.datasource.password={cipher}...
 
 # JWT (token valid for 24 hours)
-jwt.secret=<256-bit-secret-key>
+jwt.secret={cipher}...
 jwt.expiration=86400000
 
 # Server
 server.port=8080
 ⚠️ Production: Use environment variables for sensitive data.
+
+## Credentials
+
+The database credentials and the JWT key are encrypted with Spring Cloud `{cipher}` in `application.properties`. The `ENCRYPT_KEY` is not in the repository.
+
+**Without the key (`dev` profile):** copy `.env.example` to `.env`, change the values and run with `-Dspring-boot.run.profiles=dev`.
+
+**With the key:** put the key and the same credentials that are encrypted in `.env`, and run without a profile.
+
+**To encrypt a new value:**
+
+```bash
+export ENCRYPT_KEY=your-key
+./mvnw -q test-compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java \
+  -Dexec.classpathScope=test \
+  -Dexec.mainClass=com.ventadirecta.pruebatecnica.herramientas.CifrarValor \
+  -Dexec.args="value-to-encrypt"
+```
+
+PostgreSQL only reads the user and password when it first creates the database. If you already had the container, remove it with `docker-compose down -v`. This deletes the local data, and Flyway creates the tables again.
 
 📝 Additional Info
 HTTP Status Codes:
