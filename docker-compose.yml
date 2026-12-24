@@ -5,8 +5,8 @@ services:
     image: postgres:16
     container_name: pruebatecnica-database
     environment:
-      POSTGRES_USER: app_user
-      POSTGRES_PASSWORD: B4nregio2803$
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: pruebatecnica
     ports:
       - "5432:5432"
